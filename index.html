@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frota Pro • Contratos, Manutenção e IPVA</title>
+<style>
+  :root{
+    --bg:#0f1221;
+    --surface:#151a2f;
+    --muted:#9aa4c7;
+    --text:#e7ecff;
+    --success:#21c07a;
+    --warning:#f6c445;
+    --danger:#ff6b6b;
+    --primary-1:#6a8dff;
+    --primary-2:#8b5cf6;
+    --gradient: linear-gradient(135deg, var(--primary-2), var(--primary-1));
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --radius: 16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background: radial-gradient(1200px 800px at 80% -10%, rgba(139,92,246,.18), transparent 60%),
+               radial-gradient(1200px 800px at -10% 110%, rgba(106,141,255,.18), transparent 60%), var(--bg);
+    color:var(--text); font: 14px/1.5 Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+  }
+  header{
+    position:sticky; top:0; z-index:20;
+    backdrop-filter: blur(10px);
+    background:linear-gradient(to right, rgba(21,26,47,.9), rgba(21,26,47,.6));
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .topbar{
+    max-width:1200px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:16px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.3px;
+  }
+  .brand .logo{
+    width:36px; height:36px; border-radius:12px; background:var(--gradient); box-shadow:var(--shadow);
+    display:grid; place-items:center; color:#fff; font-weight:900;
+  }
+  nav{ margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  nav button{
+    background:transparent; border:1px solid rgba(255,255,255,.12); color:var(--text);
+    padding:8px 12px; border-radius:999px; cursor:pointer; transition:.2s;
+  }
+  nav button.active, nav button:hover{ background:rgba(255,255,255,.08) }
+
+  .container{ max-width:1200px; margin:28px auto; padding:0 20px 60px; }
+
+  .grid-cards{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:14px; }
+  @media (max-width:1100px){ .grid-cards{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width:640px){ .grid-cards{ grid-template-columns: 1fr; } }
+
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+  }
+  .card h3{ margin:0 0 6px; font-size:13px; color:var(--muted); font-weight:600 }
+  .card .big{ font-size:28px; font-weight:800; letter-spacing:.3px }
+  .card .tag{ font-size:12px; color:var(--muted) }
+
+  .section{ display:none; }
+  .section.active{ display:block; }
+
+  .section h2{ margin:24px 0 12px; font-size:22px; letter-spacing:.2px }
+  .toolbar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0 14px; }
+  .toolbar input, .toolbar select{
+    background:#0f1326; color:var(--text); border:1px solid rgba(255,255,255,.1);
+    padding:10px 12px; border-radius:10px; outline:none;
+  }
+  .btn{
+    background:var(--gradient); border:none; color:#fff; padding:10px 14px; border-radius:12px; cursor:pointer;
+    box-shadow:var(--shadow); font-weight:700; letter-spacing:.3px;
+  }
+  .btn.ghost{ background:transparent; border:1px solid rgba(255,255,255,.14); color:var(--text); box-shadow:none }
+  .btn.small{ padding:6px 10px; font-size:12px; border-radius:10px }
+  .btn.warn{ background:linear-gradient(135deg, #f59e0b, #f6c445) }
+  .btn.danger{ background:linear-gradient(135deg, #ef4444, #ff6b6b) }
+  .btn.ok{ background:linear-gradient(135deg, #10b981, #21c07a) }
+
+  .panel{
+    background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--radius); padding:16px; margin:14px 0; box-shadow:var(--shadow);
+  }
+
+  form .grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+  @media (max-width:700px){ form .grid{ grid-template-columns:1fr; } }
+  label{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--muted); }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea{
+    background:#0f1326; color:var(--text); border:1px solid rgba(255,255,255,.1);
+    padding:10px 12px; border-radius:10px; outline:none; width:100%;
+  }
+  textarea{ min-height:80px; resize:vertical }
+
+  table{ width:100%; border-collapse: collapse; overflow: hidden; border-radius:14px; }
+  thead th{
+    text-align:left; font-size:12px; color:var(--muted); font-weight:600; padding:10px 12px; background:#0f1326;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  tbody td{ padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.06); vertical-align:middle }
+  tbody tr:hover{ background:rgba(255,255,255,.03) }
+
+  .status{ padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; display:inline-block }
+  .status.ativo{ background:rgba(33,192,122,.15); color:#35e29e; border:1px solid rgba(33,192,122,.35) }
+  .status.vencendo{ background:rgba(246,196,69,.18); color:#f6c445; border:1px solid rgba(246,196,69,.4) }
+  .status.finalizado{ background:rgba(255,107,107,.16); color:#ff7b7b; border:1px solid rgba(255,107,107,.38) }
+  .status.pago{ background:rgba(33,192,122,.15); color:#35e29e; border:1px solid rgba(33,192,122,.35) }
+  .status.pendente{ background:rgba(246,196,69,.18); color:#f6c445; border:1px solid rgba(246,196,69,.4) }
+  .status.vencido{ background:rgba(255,107,107,.16); color:#ff7b7b; border:1px solid rgba(255,107,107,.38) }
+
+  .muted{ color:var(--muted); font-size:12px }
+  .flex{ display:flex; align-items:center; gap:8px }
+  .right{ margin-left:auto }
+
+  .footer{
+    opacity:.7; text-align:center; padding:24px; border-top:1px dashed rgba(255,255,255,.1); margin-top:36px; font-size:12px
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">FP</div>
+      <div>
+        <div>Frota Pro</div>
+        <div class="muted" style="font-size:12px">Contratos • Manutenção • IPVA/CRLV</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-target="dashboard" class="active">Dashboard</button>
+      <button data-target="contratos">Contratos</button>
+      <button data-target="fornecedores">Fornecedores</button>
+      <button data-target="veiculos">Veículos</button>
+      <button data-target="ipva">IPVA/CRLV</button>
+      <button data-target="manutencao">Manutenção</button>
+      <button data-target="financeiro">Financeiro</button>
+      <button data-target="relatorios">Relatórios</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="section active">
+    <div class="grid-cards" id="dash-cards">
+      <div class="card"><h3>Contratos Ativos</h3><div class="big" id="kpi-ativos">0</div><div class="tag">Em vigência</div></div>
+      <div class="card"><h3>Vencendo (30 dias)</h3><div class="big" id="kpi-vencendo">0</div><div class="tag">Renovações próximas</div></div>
+      <div class="card"><h3>Finalizados</h3><div class="big" id="kpi-finalizados">0</div><div class="tag">Encerrados</div></div>
+      <div class="card"><h3>Despesa Mensal (R$)</h3><div class="big" id="kpi-despesa">0,00</div><div class="tag" id="kpi-mes"></div></div>
+    </div>
+
+    <div class="grid-cards" style="margin-top:10px">
+      <div class="card"><h3>IPVA/CRLV Vencidos</h3><div class="big" id="kpi-ipva-vencidos">0</div><div class="tag">Ano atual</div></div>
+      <div class="card"><h3>IPVA vencendo (30 dias)</h3><div class="big" id="kpi-ipva-vencendo">0</div><div class="tag">Licenciar logo</div></div>
+      <div class="card"><h3>Gasto Manutenção (mês)</h3><div class="big" id="kpi-mnt-mes">0,00</div><div class="tag">Somatório por placas</div></div>
+      <div class="card"><h3>OS de Manutenção (mês)</h3><div class="big" id="kpi-mnt-os">0</div><div class="tag">Ordens lançadas</div></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 10px">Alertas</h3>
+      <div id="alertas" class="muted">Sem alertas no momento.</div>
+    </div>
+  </section>
+
+  <!-- CONTRATOS -->
+  <section id="contratos" class="section">
+    <h2>Contratos</h2>
+    <div class="panel">
+      <form id="form-contrato">
+        <input type="hidden" id="contrato-id">
+        <div class="grid">
+          <label>Nº do Contrato
+            <input type="text" id="contrato-numero" required placeholder="Ex.: CTR-2025-001">
+          </label>
+          <label>Tipo
+            <select id="contrato-tipo">
+              <option value="Locação">Locação</option>
+              <option value="Manutenção">Manutenção</option>
+              <option value="Seguro">Seguro</option>
+              <option value="Serviço">Serviço</option>
+              <option value="Venda">Venda</option>
+            </select>
+          </label>
+          <label>Fornecedor
+            <select id="contrato-fornecedor" required></select>
+          </label>
+          <!-- Veículo e Dia controlados por JS -->
+          <label id="field-veiculo">Veículo (Placa)
+            <select id="contrato-veiculo"></select>
+          </label>
+          <label>Início
+            <input type="date" id="contrato-inicio" required>
+          </label>
+          <label>Fim / Vigência
+            <input type="date" id="contrato-fim" required>
+          </label>
+          <label>Valor Mensal (R$)
+            <input type="number" id="contrato-valor" step="0.01" min="0" required placeholder="0,00">
+          </label>
+          <label id="field-dia">Dia de Vencimento (1-31)
+            <input type="number" id="contrato-dia" min="1" max="31" placeholder="Ex.: 10">
+          </label>
+          <label style="grid-column:1/-1">Observações
+            <textarea id="contrato-obs" placeholder="Condições, reajustes, escopo, etc."></textarea>
+          </label>
+        </div>
+        <div class="flex" style="margin-top:12px">
+          <button class="btn" type="submit" id="btn-salvar-contrato">Salvar contrato</button>
+          <button class="btn ghost" type="button" id="btn-limpar-contrato">Limpar</button>
+          <div class="right muted" id="hint-contrato">Status calculado automaticamente.</div>
+        </div>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="busca-contrato" placeholder="Buscar por nº, fornecedor, placa...">
+      <select id="filtro-status">
+        <option value="">Status (todos)</option>
+        <option value="Ativo">Ativo</option>
+        <option value="Vencendo">Vencendo</option>
+        <option value="Finalizado">Finalizado</option>
+      </select>
+    </div>
+
+    <div class="panel">
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Nº</th><th>Fornecedor</th><th>Veículo</th><th>Tipo</th>
+              <th>Início</th><th>Fim</th><th>Venc. (mês)</th><th>Valor (R$)</th><th>Status</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tb-contratos"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORNECEDORES -->
+  <section id="fornecedores" class="section">
+    <h2>Fornecedores</h2>
+    <div class="panel">
+      <form id="form-fornecedor">
+        <input type="hidden" id="forn-id">
+        <div class="grid">
+          <label>Nome/Razão Social
+            <input type="text" id="forn-nome" required placeholder="Ex.: Central Locações Ltda">
+          </label>
+          <label>CNPJ (opcional)
+            <input type="text" id="forn-cnpj" placeholder="00.000.000/0000-00">
+          </label>
+          <label>Contato (opcional)
+            <input type="text" id="forn-contato" placeholder="e-mail/telefone">
+          </label>
+        </div>
+        <div class="flex" style="margin-top:12px">
+          <button class="btn" type="submit" id="btn-salvar-forn">Salvar fornecedor</button>
+          <button class="btn ghost" type="button" id="btn-limpar-forn">Limpar</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Nome</th><th>CNPJ</th><th>Contato</th><th>Usos</th><th>Ações</th></tr></thead>
+          <tbody id="tb-forn"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VEÍCULOS -->
+  <section id="veiculos" class="section">
+    <h2>Veículos</h2>
+    <div class="panel">
+      <form id="form-veiculo">
+        <input type="hidden" id="vei-id">
+        <div class="grid">
+          <label>Placa
+            <input type="text" id="vei-placa" required placeholder="Ex.: ABC1D23" maxlength="8">
+          </label>
+          <label>Modelo
+            <input type="text" id="vei-modelo" required placeholder="Ex.: Caminhão Pipa">
+          </label>
+          <label>Ano
+            <input type="number" id="vei-ano" min="1980" max="2099" placeholder="Ex.: 2022">
+          </label>
+        </div>
+        <div class="flex" style="margin-top:12px">
+          <button class="btn" type="submit" id="btn-salvar-vei">Salvar veículo</button>
+          <button class="btn ghost" type="button" id="btn-limpar-vei">Limpar</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Placa</th><th>Modelo</th><th>Ano</th><th>Usos</th><th>Ações</th></tr></thead>
+          <tbody id="tb-vei"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- IPVA / CRLV -->
+  <section id="ipva" class="section">
+    <h2>IPVA / CRLV</h2>
+    <div class="grid-cards">
+      <div class="card"><h3>Total pendente (R$)</h3><div class="big" id="ipva-pendente">0,00</div><div class="tag" id="ipva-ref"></div></div>
+      <div class="card"><h3>Vencidos</h3><div class="big" id="ipva-vencidos">0</div><div class="tag">Registros atrasados</div></div>
+      <div class="card"><h3>Vencendo (30 dias)</h3><div class="big" id="ipva-vencendo">0</div><div class="tag">Atenção</div></div>
+      <div class="card"><h3>Pagos</h3><div class="big" id="ipva-pagos">0</div><div class="tag">Ano filtrado</div></div>
+    </div>
+
+    <div class="panel">
+      <form id="form-ipva">
+        <input type="hidden" id="ipva-id">
+        <div class="grid">
+          <label>Placa
+            <select id="ipva-placa" required></select>
+          </label>
+          <label>Ano
+            <input type="number" id="ipva-ano" required min="2000" max="2099" placeholder="ex.: 2025">
+          </label>
+          <label>Vencimento
+            <input type="date" id="ipva-vencimento" required>
+          </label>
+          <label>Valor (R$)
+            <input type="number" id="ipva-valor" step="0.01" min="0" required placeholder="0,00">
+          </label>
+          <label>RENAVAM (opcional)
+            <input type="text" id="ipva-renavam" placeholder="RENAVAM">
+          </label>
+          <label>UF (opcional)
+            <input type="text" id="ipva-uf" placeholder="ex.: PA" maxlength="2">
+          </label>
+          <label style="grid-column:1/-1">Observações (opcional)
+            <textarea id="ipva-obs" placeholder="Parcelas, comprovantes, observações..."></textarea>
+          </label>
+        </div>
+        <div class="flex" style="margin-top:12px">
+          <button class="btn" type="submit" id="btn-salvar-ipva">Salvar IPVA/CRLV</button>
+          <button class="btn ghost" type="button" id="btn-limpar-ipva">Limpar</button>
+          <div class="right muted">Controle por placa e ano.</div>
+        </div>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <select id="ipva-fil-placa"><option value="">Placa (todas)</option></select>
+      <select id="ipva-fil-ano"></select>
+      <select id="ipva-fil-status">
+        <option value="">Status (todos)</option>
+        <option value="Pendente">Pendente</option>
+        <option value="Vencido">Vencido</option>
+        <option value="Pago">Pago</option>
+      </select>
+      <button class="btn small" id="ipva-fil-clear">Limpar filtros</button>
+      <button class="btn small" id="btn-export-ipva">Exportar CSV</button>
+    </div>
+
+    <div class="panel">
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Ano</th><th>Placa</th><th>Vencimento</th><th>Valor (R$)</th><th>Status</th><th>RENAVAM</th><th>UF</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tb-ipva"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANUTENÇÃO -->
+  <section id="manutencao" class="section">
+    <h2>Manutenção por Placa</h2>
+
+    <div class="grid-cards">
+      <div class="card"><h3>Gasto total (R$)</h3><div class="big" id="mnt-total">0,00</div><div class="tag" id="mnt-periodo"></div></div>
+      <div class="card"><h3>Ordens no período</h3><div class="big" id="mnt-os">0</div><div class="tag">Lançamentos filtrados</div></div>
+      <div class="card"><h3>Ticket médio (R$)</h3><div class="big" id="mnt-ticket">0,00</div><div class="tag">por OS</div></div>
+      <div class="card"><h3>Placa com maior gasto</h3><div class="big" id="mnt-top-placa">—</div><div class="tag" id="mnt-top-valor">R$ 0,00</div></div>
+    </div>
+
+    <div class="panel">
+      <form id="form-manut">
+        <input type="hidden" id="mnt-id">
+        <div class="grid">
+          <label>Placa (Veículo)
+            <select id="mnt-placa" required></select>
+          </label>
+          <label>Data
+            <input type="date" id="mnt-data" required>
+          </label>
+          <label>Tipo
+            <select id="mnt-tipo"><option>Preventiva</option><option>Corretiva</option></select>
+          </label>
+          <label>Categoria
+            <select id="mnt-categoria">
+              <option>Troca de óleo</option><option>Pneus</option><option>Freios</option>
+              <option>Elétrica</option><option>Revisão</option><option>Outros</option>
+            </select>
+          </label>
+          <label>Custo (R$)
+            <input type="number" id="mnt-custo" step="0.01" min="0" required placeholder="0,00">
+          </label>
+          <label>Odômetro (km) — opcional
+            <input type="number" id="mnt-km" min="0" placeholder="ex.: 125000">
+          </label>
+          <label>Fornecedor — opcional
+            <select id="mnt-fornecedor"></select>
+          </label>
+          <label>Nota fiscal — opcional
+            <input type="text" id="mnt-nf" placeholder="nº da NF">
+          </label>
+          <label style="grid-column:1/-1">Descrição — opcional
+            <textarea id="mnt-desc" placeholder="Detalhes do serviço/peças"></textarea>
+          </label>
+        </div>
+        <div class="flex" style="margin-top:12px">
+          <button class="btn" type="submit" id="btn-salvar-manut">Salvar manutenção</button>
+          <button class="btn ghost" type="button" id="btn-limpar-manut">Limpar</button>
+          <div class="right muted">Controle simples por placa. Filtros abaixo.</div>
+        </div>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <select id="fil-placa"><option value="">Placa (todas)</option></select>
+      <label class="muted">De <input type="date" id="fil-de"></label>
+      <label class="muted">Até <input type="date" id="fil-ate"></label>
+      <select id="fil-tipo"><option value="">Tipo (todos)</option><option>Preventiva</option><option>Corretiva</option></select>
+      <select id="fil-categoria">
+        <option value="">Categoria (todas)</option><option>Troca de óleo</option><option>Pneus</option>
+        <option>Freios</option><option>Elétrica</option><option>Revisão</option><option>Outros</option>
+      </select>
+      <button class="btn small" id="fil-clear">Limpar filtros</button>
+      <button class="btn small" id="btn-export-manut">Exportar CSV</button>
+    </div>
+
+    <div class="panel">
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Data</th><th>Placa</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th>Custo (R$)</th><th>KM</th><th>Ações</th></tr></thead>
+          <tbody id="tb-manut"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px" class="muted" id="mnt-top5"></div>
+    </div>
+  </section>
+
+  <!-- FINANCEIRO (CONTRATOS) -->
+  <section id="financeiro" class="section">
+    <h2>Financeiro do mês (Contratos)</h2>
+    <div class="grid-cards">
+      <div class="card"><h3>Previsto (R$)</h3><div class="big" id="fin-prev">0,00</div><div class="tag" id="fin-tag"></div></div>
+      <div class="card"><h3>Pago (R$)</h3><div class="big" id="fin-pago">0,00</div><div class="tag">Pagamentos marcados</div></div>
+      <div class="card"><h3>Pendente (R$)</h3><div class="big" id="fin-pend">0,00</div><div class="tag">A pagar</div></div>
+      <div class="card"><h3>Vencido (R$)</h3><div class="big" id="fin-venc">0,00</div><div class="tag">Atrasados</div></div>
+    </div>
+
+    <div class="toolbar">
+      <select id="fin-mes"></select>
+      <select id="fin-ano"></select>
+      <button class="btn small" id="fin-atual">Ir para mês atual</button>
+    </div>
+
+    <div class="panel">
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Contrato</th><th>Fornecedor</th><th>Veículo</th>
+              <th>Vencimento</th><th>Valor (R$)</th><th>Status</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tb-fin"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATÓRIOS -->
+  <section id="relatorios" class="section">
+    <h2>Relatórios</h2>
+    <div class="panel">
+      <div class="toolbar">
+        <select id="rel-status">
+          <option value="">Status (todos)</option>
+          <option value="Ativo">Ativo</option>
+          <option value="Vencendo">Vencendo</option>
+          <option value="Finalizado">Finalizado</option>
+        </select>
+        <select id="rel-tipo">
+          <option value="">Tipo (todos)</option>
+          <option>Locação</option><option>Manutenção</option><option>Seguro</option><option>Serviço</option><option>Venda</option>
+        </select>
+        <button class="btn" id="btn-export-contratos">Exportar CSV (Contratos)</button>
+        <button class="btn ghost" id="btn-export-ipva">Exportar CSV (IPVA)</button>
+        <button class="btn ghost" id="btn-export-manut2">Exportar CSV (Manutenção)</button>
+      </div>
+      <div class="muted">Cada CSV respeita os filtros do respectivo módulo.</div>
+    </div>
+  </section>
+
+  <div class="footer">Frota Pro — Dados salvos no navegador (LocalStorage). Estrutura modular para evoluir para backend.</div>
+</div>
+
+<script>
+/* =====================================================================
+   CORE UTILITIES
+   ===================================================================== */
+const $ = (q, el=document)=> el.querySelector(q);
+const $$= (q, el=document)=> [...el.querySelectorAll(q)];
+const BRL = v => (v||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtDate = d => d ? `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}` : '';
+const parseDate = str => str ? new Date(str + 'T12:00:00') : null;
+const daysBetween = (a,b)=> Math.round((b - a)/86400000);
+const genId = ()=> 'id_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+const escapeHtml = (s='')=> s.replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+/* =====================================================================
+   STORAGE (com migração de campos para novos módulos)
+   ===================================================================== */
+const DBKEY = 'frota.contracts.db.v1';
+let DB = { fornecedores:[], veiculos:[], contratos:[], payments:[], manutencoes:[], ipva:[] };
+
+function loadDB(){
+  const raw = localStorage.getItem(DBKEY);
+  if(raw){ try{ DB = JSON.parse(raw) }catch(e){ console.warn('DB parse error',e) } }
+  // Migrações suaves
+  if(!DB.fornecedores) DB.fornecedores = [];
+  if(!DB.veiculos) DB.veiculos = [];
+  if(!DB.contratos) DB.contratos = [];
+  if(!DB.payments) DB.payments = [];
+  if(!DB.manutencoes) DB.manutencoes = [];
+  if(!DB.ipva) DB.ipva = [];
+}
+function saveDB(){ localStorage.setItem(DBKEY, JSON.stringify(DB)) }
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+$('#nav').addEventListener('click', (e)=>{
+  if(e.target.tagName!=='BUTTON') return;
+  $$('#nav button').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  const target = e.target.dataset.target;
+  $$('.section').forEach(s=>s.classList.remove('active'));
+  $('#'+target).classList.add('active');
+
+  // Re-render ao entrar
+  if(target==='dashboard') renderDashboard();
+  if(target==='contratos') { fillSelects(); renderContratos() }
+  if(target==='fornecedores') renderFornecedores();
+  if(target==='veiculos') renderVeiculos();
+  if(target==='ipva') { fillIPVASelects(); renderIPVA() }
+  if(target==='manutencao') { fillMaintSelects(); renderManutencao() }
+  if(target==='financeiro') renderFinanceiro();
+});
+
+/* =====================================================================
+   SELECT HELPERS
+   ===================================================================== */
+function fillSelects(){
+  const selForn = $('#contrato-fornecedor');
+  const selVeic = $('#contrato-veiculo');
+  selForn.innerHTML = DB.fornecedores.map(f=>`<option value="${f.id}">${escapeHtml(f.nome)}</option>`).join('') || '<option value="" disabled selected>Cadastre um fornecedor</option>';
+  selVeic.innerHTML = DB.veiculos.map(v=>`<option value="${v.id}">${escapeHtml(v.placa)} — ${escapeHtml(v.modelo||'')}</option>`).join('') || '<option value="" disabled selected>Cadastre um veículo</option>';
+}
+function fillMaintSelects(){
+  const selPlaca = $('#mnt-placa');
+  const selForn = $('#mnt-fornecedor');
+  const filPlaca = $('#fil-placa');
+  if(selPlaca) selPlaca.innerHTML = DB.veiculos.map(v=>`<option value="${v.id}">${escapeHtml(v.placa)} — ${escapeHtml(v.modelo||'')}</option>`).join('') || '<option value="" disabled selected>Cadastre um veículo</option>';
+  if(selForn) selForn.innerHTML = '<option value="">—</option>' + (DB.fornecedores.map(f=>`<option value="${f.id}">${escapeHtml(f.nome)}</option>`).join(''));
+  if(filPlaca) filPlaca.innerHTML = '<option value="">Placa (todas)</option>' + DB.veiculos.map(v=>`<option value="${v.id}">${escapeHtml(v.placa)}</option>`).join('');
+}
+function fillIPVASelects(){
+  const selPlaca = $('#ipva-placa');
+  const filPlaca = $('#ipva-fil-placa');
+  const filAno = $('#ipva-fil-ano');
+  if(selPlaca) selPlaca.innerHTML = DB.veiculos.map(v=>`<option value="${v.id}">${escapeHtml(v.placa)} — ${escapeHtml(v.modelo||'')}</option>`).join('') || '<option value="" disabled selected>Cadastre um veículo</option>';
+  if(filPlaca) filPlaca.innerHTML = '<option value="">Placa (todas)</option>' + DB.veiculos.map(v=>`<option value="${v.id}">${escapeHtml(v.placa)}</option>`).join('');
+  if(filAno && !filAno.options.length){
+    const now = new Date().getFullYear();
+    const anos = [now-1, now, now+1];
+    filAno.innerHTML = ['<option value="">Ano (todos)</option>'].concat(anos.map(a=>`<option value="${a}">${a}</option>`)).join('');
+    filAno.value = String(now);
+  }
+}
+
+/* =====================================================================
+   DASHBOARD
+   ===================================================================== */
+function contratoStatus(c, ref=new Date()){
+  const ini = parseDate(c.inicio), fim = parseDate(c.fim);
+  if(!ini || !fim) return 'Ativo';
+  if(ref > fim) return 'Finalizado';
+  const dias = daysBetween(ref, fim);
+  return (dias <= 30) ? 'Vencendo' : 'Ativo';
+}
+function isContractActiveInMonth(c, year, monthIdx){
+  const first = new Date(year, monthIdx, 1, 0,0,1);
+  const last  = new Date(year, monthIdx+1, 0, 23,59,59);
+  const ini = parseDate(c.inicio), fim = parseDate(c.fim);
+  return ini && fim && (ini <= last) && (fim >= first);
+}
+function dueDateForMonth(c, year, monthIdx){
+  if(c.tipo === 'Locação' || c.diaVencimento == null) return null;
+  let day = Number(c.diaVencimento) || 1;
+  const lastDay = new Date(year, monthIdx+1, 0).getDate();
+  if(day > lastDay) day = lastDay;
+  return new Date(year, monthIdx, day, 12,0,0);
+}
+
+function renderDashboard(){
+  const now = new Date();
+  // KPIs contratos
+  const ativos = DB.contratos.filter(c=>contratoStatus(c, now)==='Ativo').length;
+  const vencendo = DB.contratos.filter(c=>contratoStatus(c, now)==='Vencendo').length;
+  const finalizados = DB.contratos.filter(c=>contratoStatus(c, now)==='Finalizado').length;
+  $('#kpi-ativos').textContent = ativos;
+  $('#kpi-vencendo').textContent = vencendo;
+  $('#kpi-finalizados').textContent = finalizados;
+  const y = now.getFullYear(), m = now.getMonth();
+  const ativosMes = DB.contratos.filter(c=>isContractActiveInMonth(c,y,m));
+  const soma = ativosMes.reduce((acc,c)=>acc + Number(c.valorMensal||0), 0);
+  $('#kpi-despesa').textContent = BRL(soma);
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  $('#kpi-mes').textContent = `Mês: ${meses[m]}/${y}`;
+
+  // KPIs IPVA ano atual
+  const anoAtual = now.getFullYear();
+  const ipvasAno = DB.ipva.filter(r=> Number(r.ano)===anoAtual);
+  const { vencidos, vencendo30, pendenteVal } = ipvaStats(ipvasAno);
+  $('#kpi-ipva-vencidos').textContent = vencidos;
+  $('#kpi-ipva-vencendo').textContent = vencendo30;
+  $('#kpi-mnt-mes').textContent = BRL(manutencaoSumByMonth(y, m));
+  $('#kpi-mnt-os').textContent = manutencaoCountByMonth(y, m);
+
+  // Alertas: contratos vencendo + ipva vencendo
+  const alerts = [];
+  // contratos
+  DB.contratos.forEach(c=>{
+    if(contratoStatus(c, now)==='Vencendo'){
+      const fim = parseDate(c.fim);
+      alerts.push(`• Contrato ${escapeHtml(c.numero)} (${escapeHtml(nomeFornecedor(c.fornecedorId))}) vence em ${daysBetween(now, fim)}d (${fmtDate(fim)})`);
+    }
+  });
+  // ipva
+  DB.ipva.forEach(r=>{
+    const d = parseDate(r.vencimento);
+    if(!r.pagoAt && d){
+      const diff = daysBetween(now, d);
+      if(diff < 0) alerts.push(`• IPVA ${escapeHtml(placaVeiculo(r.veiculoId))}/${r.ano} VENCIDO (${fmtDate(d)})`);
+      else if(diff <= 30) alerts.push(`• IPVA ${escapeHtml(placaVeiculo(r.veiculoId))}/${r.ano} vence em ${diff}d (${fmtDate(d)})`);
+    }
+  });
+  $('#alertas').innerHTML = alerts.length ? alerts.join('<br>') : 'Sem alertas no momento.';
+}
+
+/* =====================================================================
+   FORNECEDORES
+   ===================================================================== */
+function renderFornecedores(){
+  const tbody = $('#tb-forn');
+  tbody.innerHTML = DB.fornecedores.map(f=>{
+    const usosC = DB.contratos.filter(c=>c.fornecedorId===f.id).length;
+    const usosM = DB.manutencoes.filter(m=>m.fornecedorId===f.id).length;
+    return `<tr>
+      <td>${escapeHtml(f.nome)}</td>
+      <td class="muted">${escapeHtml(f.cnpj||'')}</td>
+      <td class="muted">${escapeHtml(f.contato||'')}</td>
+      <td>${usosC + usosM}</td>
+      <td>
+        <button class="btn small" onclick="editFornecedor('${f.id}')">Editar</button>
+        <button class="btn small danger" onclick="deleteFornecedor('${f.id}')" ${usosC||usosM?'disabled':''}>Excluir</button>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="5" class="muted">Nenhum fornecedor cadastrado.</td></tr>`;
+  fillSelects();
+  fillMaintSelects();
+}
+function editFornecedor(id){
+  const f = DB.fornecedores.find(x=>x.id===id);
+  if(!f) return;
+  $('#forn-id').value = f.id;
+  $('#forn-nome').value = f.nome||'';
+  $('#forn-cnpj').value = f.cnpj||'';
+  $('#forn-contato').value = f.contato||'';
+  $('#btn-salvar-forn').textContent = 'Atualizar fornecedor';
+}
+function deleteFornecedor(id){
+  const usos = DB.contratos.filter(c=>c.fornecedorId===id).length + DB.manutencoes.filter(m=>m.fornecedorId===id).length;
+  if(usos){ alert('Não é possível excluir: há dados vinculados.'); return; }
+  if(confirm('Excluir este fornecedor?')){
+    DB.fornecedores = DB.fornecedores.filter(f=>f.id!==id);
+    saveDB(); renderFornecedores();
+  }
+}
+$('#form-fornecedor').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const id = $('#forn-id').value || genId();
+  const payload = { id, nome: $('#forn-nome').value.trim(), cnpj: $('#forn-cnpj').value.trim(), contato: $('#forn-contato').value.trim() };
+  if(!payload.nome){ alert('Informe o nome.'); return; }
+  const idx = DB.fornecedores.findIndex(x=>x.id===id);
+  if(idx>=0) DB.fornecedores[idx]=payload; else DB.fornecedores.push(payload);
+  saveDB();
+  $('#form-fornecedor').reset(); $('#forn-id').value='';
+  $('#btn-salvar-forn').textContent = 'Salvar fornecedor';
+  renderFornecedores();
+});
+$('#btn-limpar-forn').addEventListener('click', ()=>{
+  $('#form-fornecedor').reset(); $('#forn-id').value='';
+  $('#btn-salvar-forn').textContent = 'Salvar fornecedor';
+});
+
+/* =====================================================================
+   VEÍCULOS
+   ===================================================================== */
+function renderVeiculos(){
+  const tbody = $('#tb-vei');
+  tbody.innerHTML = DB.veiculos.map(v=>{
+    const usosContrato = DB.contratos.filter(c=>c.veiculoId===v.id).length;
+    const usosManut = DB.manutencoes.filter(m=>m.veiculoId===v.id).length;
+    const usosIPVA = DB.ipva.filter(r=>r.veiculoId===v.id).length;
+    return `<tr>
+      <td><strong>${escapeHtml(v.placa)}</strong></td>
+      <td class="muted">${escapeHtml(v.modelo||'')}</td>
+      <td class="muted">${escapeHtml(v.ano||'')}</td>
+      <td>${usosContrato + usosManut + usosIPVA}</td>
+      <td>
+        <button class="btn small" onclick="editVeiculo('${v.id}')">Editar</button>
+        <button class="btn small danger" onclick="deleteVeiculo('${v.id}')" ${(usosContrato+usosManut+usosIPVA)?'disabled':''}>Excluir</button>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="5" class="muted">Nenhum veículo cadastrado.</td></tr>`;
+  fillSelects();
+  fillMaintSelects();
+  fillIPVASelects();
+}
+function editVeiculo(id){
+  const v = DB.veiculos.find(x=>x.id===id);
+  if(!v) return;
+  $('#vei-id').value = v.id;
+  $('#vei-placa').value = v.placa||'';
+  $('#vei-modelo').value = v.modelo||'';
+  $('#vei-ano').value = v.ano||'';
+  $('#btn-salvar-vei').textContent = 'Atualizar veículo';
+}
+function deleteVeiculo(id){
+  const usos = DB.contratos.filter(c=>c.veiculoId===id).length + DB.manutencoes.filter(m=>m.veiculoId===id).length + DB.ipva.filter(r=>r.veiculoId===id).length;
+  if(usos){ alert('Não é possível excluir: há dados vinculados (contratos, manutenções ou IPVA).'); return; }
+  if(confirm('Excluir este veículo?')){
+    DB.veiculos = DB.veiculos.filter(v=>v.id!==id);
+    saveDB(); renderVeiculos();
+  }
+}
+$('#vei-placa').addEventListener('input', e=>{
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+});
+$('#form-veiculo').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const id = $('#vei-id').value || genId();
+  const payload = {
+    id,
+    placa: $('#vei-placa').value.trim().toUpperCase(),
+    modelo: $('#vei-modelo').value.trim(),
+    ano: $('#vei-ano').value? Number($('#vei-ano').value): ''
+  };
+  if(!payload.placa || !payload.modelo){ alert('Informe placa e modelo.'); return; }
+  const idx = DB.veiculos.findIndex(x=>x.id===id);
+  if(idx>=0) DB.veiculos[idx]=payload; else DB.veiculos.push(payload);
+  saveDB();
+  $('#form-veiculo').reset(); $('#vei-id').value='';
+  $('#btn-salvar-vei').textContent = 'Salvar veículo';
+  renderVeiculos();
+});
+$('#btn-limpar-vei').addEventListener('click', ()=>{
+  $('#form-veiculo').reset(); $('#vei-id').value='';
+  $('#btn-salvar-vei').textContent = 'Salvar veículo';
+});
+
+/* =====================================================================
+   CONTRATOS
+   ===================================================================== */
+function nomeFornecedor(id){ return (DB.fornecedores.find(f=>f.id===id)||{}).nome||'—' }
+function placaVeiculo(id){ return (DB.veiculos.find(v=>v.id===id)||{}).placa||'—' }
+
+function toggleContractFields(){
+  const tipo = $('#contrato-tipo').value;
+  const veiculoField = $('#field-veiculo');
+  const diaField = $('#field-dia');
+  if(tipo === "Locação"){
+    veiculoField.style.display = "none";
+    diaField.style.display = "none";
+  } else {
+    veiculoField.style.display = "block";
+    diaField.style.display = "block";
+  }
+}
+$('#contrato-tipo').addEventListener('change', toggleContractFields);
+
+function renderContratos(){
+  const q = $('#busca-contrato').value.trim().toLowerCase();
+  const filtro = $('#filtro-status').value;
+  const now = new Date();
+  const rows = DB.contratos
+    .filter(c=>{
+      const s = contratoStatus(c, now);
+      if(filtro && s!==filtro) return false;
+      if(!q) return true;
+      const txt = `${c.numero} ${nomeFornecedor(c.fornecedorId)} ${placaVeiculo(c.veiculoId)} ${c.tipo}`.toLowerCase();
+      return txt.includes(q);
+    })
+    .sort((a,b)=> a.numero.localeCompare(b.numero))
+    .map(c=>{
+      const s = contratoStatus(c, now);
+      const cls = s==='Ativo'?'ativo': (s==='Vencendo'?'vencendo':'finalizado');
+      const due = dueDateForMonth(c, now.getFullYear(), now.getMonth());
+      const dueTxt = due ? `${String(c.diaVencimento).toString().padStart(2,'0')}/${String((due.getMonth()+1)).padStart(2,'0')}` : '—';
+      const veiculoTxt = (c.tipo === 'Locação') ? '—' : placaVeiculo(c.veiculoId);
+      return `<tr>
+        <td><strong>${escapeHtml(c.numero)}</strong></td>
+        <td>${escapeHtml(nomeFornecedor(c.fornecedorId))}</td>
+        <td>${escapeHtml(veiculoTxt)}</td>
+        <td class="muted">${escapeHtml(c.tipo)}</td>
+        <td class="muted">${fmtDate(parseDate(c.inicio))}</td>
+        <td class="muted">${fmtDate(parseDate(c.fim))}</td>
+        <td class="muted">${dueTxt}</td>
+        <td><strong>${BRL(Number(c.valorMensal||0))}</strong></td>
+        <td><span class="status ${cls}">${s}</span></td>
+        <td>
+          <button class="btn small" onclick="editContrato('${c.id}')">Editar</button>
+          <button class="btn small danger" onclick="deleteContrato('${c.id}')">Excluir</button>
+        </td>
+      </tr>`;
+    }).join('');
+  $('#tb-contratos').innerHTML = rows || `<tr><td colspan="10" class="muted">Nenhum contrato cadastrado.</td></tr>`;
+}
+
+function editContrato(id){
+  const c = DB.contratos.find(x=>x.id===id);
+  if(!c) return;
+  $('#contrato-id').value = c.id;
+  $('#contrato-numero').value = c.numero||'';
+  $('#contrato-tipo').value = c.tipo||'Locação';
+  fillSelects();
+  $('#contrato-fornecedor').value = c.fornecedorId||'';
+  $('#contrato-veiculo').value = c.veiculoId||'';
+  $('#contrato-inicio').value = c.inicio||'';
+  $('#contrato-fim').value = c.fim||'';
+  $('#contrato-valor').value = c.valorMensal||'';
+  $('#contrato-dia').value = (c.diaVencimento ?? '');
+  $('#contrato-obs').value = c.obs||'';
+  toggleContractFields();
+  $('#btn-salvar-contrato').textContent = 'Atualizar contrato';
+  $('#hint-contrato').textContent = 'Editando contrato. Salve para aplicar as mudanças.';
+}
+
+function deleteContrato(id){
+  if(confirm('Excluir este contrato? Esta ação não remove registros de pagamentos já marcados.')){
+    DB.contratos = DB.contratos.filter(c=>c.id!==id);
+    DB.payments = DB.payments.filter(p=>p.contratoId!==id);
+    saveDB(); renderContratos(); renderDashboard(); renderFinanceiro();
+  }
+}
+
+$('#form-contrato').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const id = $('#contrato-id').value || genId();
+  const tipo = $('#contrato-tipo').value;
+  const payload = {
+    id,
+    numero: $('#contrato-numero').value.trim(),
+    tipo,
+    fornecedorId: $('#contrato-fornecedor').value,
+    veiculoId: (tipo !== 'Locação') ? $('#contrato-veiculo').value : null,
+    inicio: $('#contrato-inicio').value,
+    fim: $('#contrato-fim').value,
+    valorMensal: Number($('#contrato-valor').value||0),
+    diaVencimento: (tipo !== 'Locação') ? ( $('#contrato-dia').value ? Number($('#contrato-dia').value) : 1 ) : null,
+    obs: $('#contrato-obs').value.trim()
+  };
+  if(!payload.numero) return alert('Informe o número do contrato.');
+  if(!payload.fornecedorId) return alert('Selecione um fornecedor.');
+  if(tipo !== 'Locação' && !payload.veiculoId) return alert('Selecione um veículo.');
+  if(!payload.inicio || !payload.fim) return alert('Informe início e fim.');
+  if(parseDate(payload.inicio) > parseDate(payload.fim)) return alert('A data de início não pode ser após a data de fim.');
+  const idx = DB.contratos.findIndex(x=>x.id===id);
+  if(idx>=0) DB.contratos[idx]=payload; else DB.contratos.push(payload);
+  saveDB();
+  $('#form-contrato').reset(); $('#contrato-id').value='';
+  $('#btn-salvar-contrato').textContent = 'Salvar contrato';
+  $('#hint-contrato').textContent = 'Status calculado automaticamente.';
+  toggleContractFields();
+  renderContratos(); renderDashboard(); renderFinanceiro();
+});
+$('#btn-limpar-contrato').addEventListener('click', ()=>{
+  $('#form-contrato').reset(); $('#contrato-id').value='';
+  $('#btn-salvar-contrato').textContent = 'Salvar contrato';
+  $('#hint-contrato').textContent = 'Status calculado automaticamente.';
+  toggleContractFields();
+});
+$('#busca-contrato').addEventListener('input', renderContratos);
+$('#filtro-status').addEventListener('change', renderContratos);
+
+/* =====================================================================
+   IPVA / CRLV
+   ===================================================================== */
+function ipvaStatus(rec, ref=new Date()){
+  if(rec.pagoAt) return 'Pago';
+  const d = parseDate(rec.vencimento);
+  if(!d) return 'Pendente';
+  return (d < ref) ? 'Vencido' : 'Pendente';
+}
+function ipvaStats(list){
+  const now = new Date();
+  let vencidos=0, vencendo30=0, pendenteVal=0, pagos=0;
+  list.forEach(r=>{
+    const s = ipvaStatus(r, now);
+    if(s==='Vencido') vencidos++;
+    if(s!=='Pago' && r.vencimento){
+      const diff = daysBetween(now, parseDate(r.vencimento));
+      if(diff >=0 && diff <=30) vencendo30++;
+    }
+    if(s!=='Pago') pendenteVal += Number(r.valor||0);
+    if(r.pagoAt) pagos++;
+  });
+  return { vencidos, vencendo30, pendenteVal, pagos };
+}
+function renderIPVA(){
+  // Filtros
+  const fPlaca = $('#ipva-fil-placa').value;
+  const fAno = $('#ipva-fil-ano').value;
+  const fStatus = $('#ipva-fil-status').value;
+
+  const filtered = DB.ipva.filter(r=>{
+    if(fPlaca && r.veiculoId !== fPlaca) return false;
+    if(fAno && String(r.ano)!==String(fAno)) return false;
+    if(fStatus){
+      if(ipvaStatus(r) !== fStatus) return false;
+    }
+    return true;
+  }).sort((a,b)=> (String(b.ano).localeCompare(String(a.ano)) || placaVeiculo(a.veiculoId).localeCompare(placaVeiculo(b.veiculoId))));
+
+  // Tabela
+  const rows = filtered.map(r=>{
+    const s = ipvaStatus(r);
+    const cls = s==='Pago' ? 'pago' : (s==='Vencido' ? 'vencido' : 'pendente');
+    const btn = r.pagoAt
+      ? `<button class="btn small warn" onclick="ipvaUnpay('${r.id}')">Desfazer</button>`
+      : `<button class="btn small ok" onclick="ipvaPay('${r.id}')">Marcar pago</button>`;
+    return `<tr>
+      <td>${escapeHtml(String(r.ano))}</td>
+      <td><strong>${escapeHtml(placaVeiculo(r.veiculoId))}</strong></td>
+      <td class="muted">${fmtDate(parseDate(r.vencimento))}</td>
+      <td><strong>${BRL(Number(r.valor||0))}</strong></td>
+      <td><span class="status ${cls}">${s}</span></td>
+      <td class="muted">${escapeHtml(r.renavam||'')}</td>
+      <td class="muted">${escapeHtml(r.uf||'')}</td>
+      <td>
+        ${btn}
+        <button class="btn small" onclick="ipvaEdit('${r.id}')">Editar</button>
+        <button class="btn small danger" onclick="ipvaDelete('${r.id}')">Excluir</button>
+      </td>
+    </tr>`;
+  }).join('');
+  $('#tb-ipva').innerHTML = rows || `<tr><td colspan="8" class="muted">Nenhum registro para os filtros.</td></tr>`;
+
+  // KPIs
+  const anoRef = fAno || new Date().getFullYear();
+  const subset = DB.ipva.filter(r=> String(r.ano)===String(anoRef));
+  const { vencidos, vencendo30, pendenteVal, pagos } = ipvaStats(subset);
+  $('#ipva-pendente').textContent = BRL(pendenteVal);
+  $('#ipva-ref').textContent = `Ano: ${anoRef}`;
+  $('#ipva-vencidos').textContent = vencidos;
+  $('#ipva-vencendo').textContent = vencendo30;
+  $('#ipva-pagos').textContent = pagos;
+}
+function ipvaEdit(id){
+  const r = DB.ipva.find(x=>x.id===id);
+  if(!r) return;
+  $('#ipva-id').value = r.id;
+  fillIPVASelects();
+  $('#ipva-placa').value = r.veiculoId||'';
+  $('#ipva-ano').value = r.ano||'';
+  $('#ipva-vencimento').value = r.vencimento||'';
+  $('#ipva-valor').value = r.valor||'';
+  $('#ipva-renavam').value = r.renavam||'';
+  $('#ipva-uf').value = r.uf||'';
+  $('#ipva-obs').value = r.obs||'';
+  $('#btn-salvar-ipva').textContent = 'Atualizar IPVA/CRLV';
+  document.getElementById('form-ipva').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function ipvaDelete(id){
+  if(confirm('Excluir este registro de IPVA/CRLV?')){
+    DB.ipva = DB.ipva.filter(r=>r.id!==id);
+    saveDB(); renderIPVA(); renderDashboard();
+  }
+}
+function ipvaPay(id){
+  const r = DB.ipva.find(x=>x.id===id);
+  if(!r) return;
+  r.pagoAt = Date.now();
+  saveDB(); renderIPVA(); renderDashboard();
+}
+function ipvaUnpay(id){
+  const r = DB.ipva.find(x=>x.id===id);
+  if(!r) return;
+  r.pagoAt = null;
+  saveDB(); renderIPVA(); renderDashboard();
+}
+$('#form-ipva').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const id = $('#ipva-id').value || genId();
+  const payload = {
+    id,
+    veiculoId: $('#ipva-placa').value,
+    ano: Number($('#ipva-ano').value||0),
+    vencimento: $('#ipva-vencimento').value,
+    valor: Number($('#ipva-valor').value||0),
+    renavam: $('#ipva-renavam').value.trim() || null,
+    uf: ($('#ipva-uf').value||'').toUpperCase(),
+    obs: $('#ipva-obs').value.trim() || null,
+    pagoAt: (DB.ipva.find(x=>x.id===id)||{}).pagoAt || null
+  };
+  if(!payload.veiculoId) return alert('Selecione a placa.');
+  if(!payload.ano) return alert('Informe o ano.');
+  if(!payload.vencimento) return alert('Informe o vencimento.');
+  const idx = DB.ipva.findIndex(x=>x.id===id);
+  if(idx>=0) DB.ipva[idx]=payload; else DB.ipva.push(payload);
+  saveDB();
+  $('#form-ipva').reset(); $('#ipva-id').value='';
+  $('#btn-salvar-ipva').textContent = 'Salvar IPVA/CRLV';
+  fillIPVASelects();
+  renderIPVA(); renderDashboard();
+});
+$('#btn-limpar-ipva').addEventListener('click', ()=>{
+  $('#form-ipva').reset(); $('#ipva-id').value='';
+  $('#btn-salvar-ipva').textContent = 'Salvar IPVA/CRLV';
+});
+['ipva-fil-placa','ipva-fil-ano','ipva-fil-status'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', renderIPVA);
+});
+$('#ipva-fil-clear').addEventListener('click', ()=>{
+  $('#ipva-fil-placa').value = '';
+  const nowY = new Date().getFullYear();
+  $('#ipva-fil-ano').value = String(nowY);
+  $('#ipva-fil-status').value = '';
+  renderIPVA();
+});
+$('#btn-export-ipva').addEventListener('click', ()=>{
+  const fPlaca = $('#ipva-fil-placa').value;
+  const fAno = $('#ipva-fil-ano').value;
+  const fStatus = $('#ipva-fil-status').value;
+  const filtered = DB.ipva.filter(r=>{
+    if(fPlaca && r.veiculoId !== fPlaca) return false;
+    if(fAno && String(r.ano)!==String(fAno)) return false;
+    if(fStatus && ipvaStatus(r)!==fStatus) return false;
+    return true;
+  });
+  const rows = [['ano','placa','vencimento','valor','status','renavam','uf','obs']].concat(
+    filtered.map(r=>[
+      r.ano, placaVeiculo(r.veiculoId), r.vencimento, String(r.valor).replace('.',','),
+      ipvaStatus(r), r.renavam||'', r.uf||'', (r.obs||'').replaceAll('"','""')
+    ])
+  );
+  const csv = rows.map(r=> r.map(val=> `"${(val??'').toString().replaceAll('"','""')}"`).join(';')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ipva_crlv.csv';
+  a.click();
+});
+
+/* =====================================================================
+   MANUTENÇÃO
+   ===================================================================== */
+function ensureFilterDefaults(){
+  const de = $('#fil-de'), ate = $('#fil-ate');
+  if(!de.value || !ate.value){
+    const n = new Date();
+    const first = new Date(n.getFullYear(), n.getMonth(), 1);
+    const last  = new Date(n.getFullYear(), n.getMonth()+1, 0);
+    de.value = first.toISOString().slice(0,10);
+    ate.value = last.toISOString().slice(0,10);
+  }
+}
+function manutencaoSumByMonth(y, m){
+  const first = new Date(y, m, 1), last = new Date(y, m+1, 0, 23,59,59);
+  return DB.manutencoes.filter(x=>{
+    const d = parseDate(x.data); return d && d>=first && d<=last;
+  }).reduce((acc,x)=> acc + Number(x.custo||0), 0);
+}
+function manutencaoCountByMonth(y, m){
+  const first = new Date(y, m, 1), last = new Date(y, m+1, 0, 23,59,59);
+  return DB.manutencoes.filter(x=>{
+    const d = parseDate(x.data); return d && d>=first && d<=last;
+  }).length;
+}
+function renderManutencao(){
+  ensureFilterDefaults();
+  const placaF = $('#fil-placa').value;
+  const de = parseDate($('#fil-de').value);
+  const ate = parseDate($('#fil-ate').value);
+  const tipoF = $('#fil-tipo').value;
+  const catF = $('#fil-categoria').value;
+
+  const list = DB.manutencoes.filter(m=>{
+    if(placaF && m.veiculoId !== placaF) return false;
+    const d = parseDate(m.data);
+    if(de && d < de) return false;
+    if(ate && d > ate) return false;
+    if(tipoF && m.tipo !== tipoF) return false;
+    if(catF && m.categoria !== catF) return false;
+    return true;
+  }).sort((a,b)=> (a.data||'').localeCompare(b.data||''));
+
+  const rows = list.map(m=>{
+    return `<tr>
+      <td class="muted">${fmtDate(parseDate(m.data))}</td>
+      <td><strong>${escapeHtml(placaVeiculo(m.veiculoId))}</strong></td>
+      <td class="muted">${escapeHtml(m.tipo||'')}</td>
+      <td class="muted">${escapeHtml(m.categoria||'')}</td>
+      <td class="muted">${escapeHtml(m.descricao||'')}</td>
+      <td><strong>${BRL(Number(m.custo||0))}</strong></td>
+      <td class="muted">${m.odometro ?? ''}</td>
+      <td>
+        <button class="btn small" onclick="editManut('${m.id}')">Editar</button>
+        <button class="btn small danger" onclick="deleteManut('${m.id}')">Excluir</button>
+      </td>
+    </tr>`;
+  }).join('');
+  $('#tb-manut').innerHTML = rows || '<tr><td colspan="8" class="muted">Nenhuma manutenção lançada para os filtros.</td></tr>';
+
+  const total = list.reduce((acc,m)=> acc + Number(m.custo||0), 0);
+  $('#mnt-total').textContent = BRL(total);
+  $('#mnt-os').textContent = list.length;
+  $('#mnt-ticket').textContent = BRL(list.length ? total / list.length : 0);
+  $('#mnt-periodo').textContent = `Período: ${fmtDate(de)} — ${fmtDate(ate)}`;
+
+  const byPlaca = {};
+  list.forEach(m=>{ const placa = placaVeiculo(m.veiculoId); byPlaca[placa] = (byPlaca[placa]||0) + Number(m.custo||0); });
+  const top = Object.entries(byPlaca).sort((a,b)=> b[1]-a[1]);
+  $('#mnt-top-placa').textContent = top[0]?.[0] || '—';
+  $('#mnt-top-valor').textContent = 'R$ ' + BRL(top[0]?.[1] || 0);
+  $('#mnt-top5').innerHTML = top.length
+    ? ('Top 5 placas no período: <ul style="margin:0;padding-left:18px">' + top.slice(0,5).map(([placa, val])=> `<li><strong>${escapeHtml(placa)}</strong>: R$ ${BRL(val)}</li>`).join('') + '</ul>')
+    : 'Sem dados suficientes para ranking.';
+}
+// CRUD manutenção
+$('#form-manut').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const id = $('#mnt-id').value || genId();
+  const payload = {
+    id,
+    veiculoId: $('#mnt-placa').value,
+    data: $('#mnt-data').value,
+    tipo: $('#mnt-tipo').value,
+    categoria: $('#mnt-categoria').value,
+    custo: Number($('#mnt-custo').value||0),
+    odometro: $('#mnt-km').value ? Number($('#mnt-km').value) : null,
+    fornecedorId: $('#mnt-fornecedor').value || null,
+    nf: $('#mnt-nf').value.trim() || null,
+    descricao: $('#mnt-desc').value.trim() || ''
+  };
+  if(!payload.veiculoId) return alert('Selecione a placa.');
+  if(!payload.data) return alert('Informe a data.');
+  if(!payload.custo || payload.custo < 0) return alert('Informe o custo (R$).');
+
+  const idx = DB.manutencoes.findIndex(x=>x.id===id);
+  if(idx>=0) DB.manutencoes[idx]=payload; else DB.manutencoes.push(payload);
+  saveDB();
+  $('#form-manut').reset(); $('#mnt-id').value='';
+  $('#btn-salvar-manut').textContent = 'Salvar manutenção';
+  fillMaintSelects();
+  renderManutencao(); renderDashboard();
+});
+$('#btn-limpar-manut').addEventListener('click', ()=>{
+  $('#form-manut').reset(); $('#mnt-id').value='';
+  $('#btn-salvar-manut').textContent = 'Salvar manutenção';
+});
+function editManut(id){
+  const m = DB.manutencoes.find(x=>x.id===id);
+  if(!m) return;
+  $('#mnt-id').value = m.id;
+  fillMaintSelects();
+  $('#mnt-placa').value = m.veiculoId||'';
+  $('#mnt-data').value = m.data||'';
+  $('#mnt-tipo').value = m.tipo||'Preventiva';
+  $('#mnt-categoria').value = m.categoria||'Outros';
+  $('#mnt-custo').value = m.custo||'';
+  $('#mnt-km').value = (m.odometro ?? '');
+  $('#mnt-fornecedor').value = m.fornecedorId || '';
+  $('#mnt-nf').value = m.nf || '';
+  $('#mnt-desc').value = m.descricao || '';
+  $('#btn-salvar-manut').textContent = 'Atualizar manutenção';
+  document.getElementById('form-manut').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function deleteManut(id){
+  if(confirm('Excluir este lançamento de manutenção?')){
+    DB.manutencoes = DB.manutencoes.filter(m=>m.id!==id);
+    saveDB(); renderManutencao(); renderDashboard();
+  }
+}
+// Filtros e export
+['fil-placa','fil-de','fil-ate','fil-tipo','fil-categoria'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', renderManutencao);
+});
+$('#fil-clear').addEventListener('click', ()=>{
+  $('#fil-placa').value = '';
+  $('#fil-tipo').value = '';
+  $('#fil-categoria').value = '';
+  $('#fil-de').value = '';
+  $('#fil-ate').value = '';
+  renderManutencao();
+});
+$('#btn-export-manut, #btn-export-manut2').forEach ? $('#btn-export-manut, #btn-export-manut2').forEach(el=>el.addEventListener('click', exportManutCSV))
+  : (document.getElementById('btn-export-manut').addEventListener('click', exportManutCSV),
+     document.getElementById('btn-export-manut2').addEventListener('click', exportManutCSV));
+function exportManutCSV(){
+  ensureFilterDefaults();
+  const placaF = $('#fil-placa').value;
+  const de = parseDate($('#fil-de').value);
+  const ate = parseDate($('#fil-ate').value);
+  const tipoF = $('#fil-tipo').value;
+  const catF = $('#fil-categoria').value;
+  const list = DB.manutencoes.filter(m=>{
+    if(placaF && m.veiculoId !== placaF) return false;
+    const d = parseDate(m.data);
+    if(de && d < de) return false;
+    if(ate && d > ate) return false;
+    if(tipoF && m.tipo !== tipoF) return false;
+    if(catF && m.categoria !== catF) return false;
+    return true;
+  }).sort((a,b)=> (a.data||'').localeCompare(b.data||''));
+  const rows = [['data','placa','tipo','categoria','descricao','custo','km','fornecedor','nf']].concat(
+    list.map(m=>[
+      m.data, placaVeiculo(m.veiculoId), m.tipo||'', m.categoria||'',
+      (m.descricao||'').replaceAll('"','""'), String(m.custo??0).replace('.',','),
+      m.odometro ?? '', nomeFornecedor(m.fornecedorId) || '', m.nf || ''
+    ])
+  );
+  const csv = rows.map(r=> r.map(val=> `"${(val??'').toString().replaceAll('"','""')}"`).join(';')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'manutencao_por_placa.csv'; a.click();
+}
+
+/* =====================================================================
+   FINANCEIRO (CONTRATOS)
+   ===================================================================== */
+function paymentKey(contratoId, year, month){ return `${contratoId}::${year}-${month}` }
+function findPayment(contratoId, year, month){
+  return DB.payments.find(p=>p.contratoId===contratoId && p.year===year && p.month===month);
+}
+function markPayment(contratoId, year, month){
+  if(findPayment(contratoId,year,month)) return;
+  DB.payments.push({ id: genId(), contratoId, year, month, paidAt: Date.now() });
+  saveDB(); renderFinanceiro();
+}
+function unmarkPayment(contratoId, year, month){
+  DB.payments = DB.payments.filter(p=> !(p.contratoId===contratoId && p.year===year && p.month===month));
+  saveDB(); renderFinanceiro();
+}
+function renderFinanceiro(){
+  const selMes = $('#fin-mes'), selAno = $('#fin-ano');
+  const now = new Date();
+  const anos = Array.from(new Set([ now.getFullYear()-1, now.getFullYear(), now.getFullYear()+1 ])).sort((a,b)=>a-b);
+  if(!selMes.options.length){
+    const nomes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    selMes.innerHTML = nomes.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+    selMes.value = now.getMonth();
+  }
+  if(!selAno.options.length){
+    selAno.innerHTML = anos.map(a=>`<option>${a}</option>`).join('');
+    selAno.value = now.getFullYear();
+  }
+  const y = Number(selAno.value), m = Number(selMes.value);
+  $('#fin-tag').textContent = `Referência ${String(m+1).padStart(2,'0')}/${y}`;
+
+  const contratos = DB.contratos.filter(c=>isContractActiveInMonth(c,y,m));
+  let previsto = 0, pago = 0, pend = 0, venc = 0;
+
+  const rows = contratos.map(c=>{
+    const due = dueDateForMonth(c,y,m);
+    const isPaid = !!findPayment(c.id,y,m);
+    let status, cls, dueText;
+    const hoje = new Date();
+    const val = Number(c.valorMensal||0);
+    previsto += val;
+
+    if(due){
+      status = isPaid ? 'Pago' : (due < hoje ? 'Vencido' : 'Pendente');
+      cls = isPaid ? 'pago' : (status==='Vencido' ? 'vencido' : 'pendente');
+      dueText = fmtDate(due);
+      if(isPaid) pago += val;
+      else if(status==='Vencido') venc += val;
+      else pend += val;
+    } else {
+      status = isPaid ? 'Pago' : 'Pendente';
+      cls = isPaid ? 'pago' : 'pendente';
+      dueText = '—';
+      if(isPaid) pago += val; else pend += val;
+    }
+
+    const veicTxt = (c.tipo==='Locação') ? '—' : placaVeiculo(c.veiculoId);
+    const actionBtn = isPaid
+      ? `<button class="btn small warn" onclick="unmarkPayment('${c.id}', ${y}, ${m})">Desfazer</button>`
+      : `<button class="btn small ok" onclick="markPayment('${c.id}', ${y}, ${m})">Marcar pago</button>`;
+
+    return `<tr>
+      <td><strong>${escapeHtml(c.numero)}</strong></td>
+      <td>${escapeHtml(nomeFornecedor(c.fornecedorId))}</td>
+      <td>${escapeHtml(veicTxt)}</td>
+      <td class="muted">${dueText}</td>
+      <td><strong>${BRL(val)}</strong></td>
+      <td><span class="status ${cls}">${status}</span></td>
+      <td>${actionBtn}</td>
+    </tr>`;
+  }).join('');
+
+  $('#tb-fin').innerHTML = rows || `<tr><td colspan="7" class="muted">Sem lançamentos para este mês.</td></tr>`;
+  $('#fin-prev').textContent = BRL(previsto);
+  $('#fin-pago').textContent = BRL(pago);
+  $('#fin-pend').textContent = BRL(pend);
+  $('#fin-venc').textContent = BRL(venc);
+}
+$('#fin-mes').addEventListener('change', renderFinanceiro);
+$('#fin-ano').addEventListener('change', renderFinanceiro);
+$('#fin-atual').addEventListener('click', ()=>{
+  const n = new Date(); $('#fin-mes').value = n.getMonth(); $('#fin-ano').value = n.getFullYear(); renderFinanceiro();
+});
+
+/* =====================================================================
+   RELATÓRIOS (EXPORTADORES)
+   ===================================================================== */
+$('#btn-export-contratos').addEventListener('click', ()=>{
+  const filtroS = $('#rel-status').value;
+  const filtroT = $('#rel-tipo').value;
+  const now = new Date();
+  const rows = [['numero','tipo','fornecedor','veiculo','inicio','fim','valorMensal','diaVencimento','status']]
+  .concat(
+    DB.contratos
+      .map(c=>({ c, status: contratoStatus(c, now) }))
+      .filter(x=> (!filtroS || x.status===filtroS) && (!filtroT || x.c.tipo===filtroT))
+      .map(({c,status})=>[
+        c.numero, c.tipo, nomeFornecedor(c.fornecedorId), (c.tipo==='Locação' ? '' : placaVeiculo(c.veiculoId)),
+        c.inicio, c.fim, String(c.valorMensal).replace('.',','), (c.tipo==='Locação' ? '' : (c.diaVencimento ?? '')), status
+      ])
+  );
+  const csv = rows.map(r=> r.map(val=> `"${(val??'').toString().replaceAll('"','""')}"`).join(';')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'contratos_frota.csv'; a.click();
+});
+document.getElementById('btn-export-ipva').addEventListener('click', ()=>{}); // já implementado no módulo IPVA
+document.getElementById('btn-export-manut2').addEventListener('click', exportManutCSV);
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+function init(){
+  loadDB();
+  renderDashboard();
+  renderFornecedores();
+  renderVeiculos();
+  fillSelects();
+  renderContratos();
+  toggleContractFields();
+  fillIPVASelects();
+  renderIPVA();
+  fillMaintSelects();
+  renderManutencao();
+  renderFinanceiro();
+}
+init();
+</script>
+</body>
+</html>
